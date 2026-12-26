@@ -1,0 +1,2211 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>POCKET BOOTH PRO — Multitrack Mobile DAW</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #0b0d13;
+      --panel: #141824;
+      --panel-2: #1b2132;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #06070a;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* Custom Pro-Audio Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #252c40;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #22d3ee;
+      border: 2px solid #0b0d13;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.5);
+      cursor: pointer;
+    }
+    input[type="range"].rose-slider::-webkit-slider-thumb {
+      background: #fb7185;
+      box-shadow: 0 0 8px rgba(251, 113, 133, 0.5);
+    }
+    input[type="range"].amber-slider::-webkit-slider-thumb {
+      background: #fbbf24;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.5);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .safe-bottom {
+      padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+    }
+
+    @keyframes recPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.75); }
+      50% { box-shadow: 0 0 0 11px rgba(244, 63, 94, 0); }
+    }
+    .rec-pulse { animation: recPulse 1.15s infinite; }
+
+    @keyframes countPop {
+      0% { transform: scale(0.65); opacity: 0; }
+      35% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 0.92; }
+    }
+    .count-pop { animation: countPop 0.32s ease-out; }
+  </style>
+</head>
+<body class="flex justify-center">
+
+  <!-- ==================== APP SHELL ==================== -->
+  <div id="app" class="relative flex flex-col w-full max-w-md h-[100dvh] bg-[#0b0d13] sm:border-x sm:border-white/10 shadow-2xl overflow-hidden">
+
+    <!-- Toast Banner -->
+    <div id="toast" class="pointer-events-none fixed top-3 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#1b2132]/95 border border-cyan-400/40 text-xs font-semibold text-white shadow-xl opacity-0 transition-opacity duration-200 max-w-[90vw] text-center">
+      Ready
+    </div>
+
+    <!-- 4-Beat Count-In Overlay -->
+    <div id="countInOverlay" class="hidden absolute inset-0 z-40 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center">
+      <div class="text-xs uppercase tracking-[0.25em] text-cyan-400 font-bold mb-2">Count-In</div>
+      <div id="countInNumber" class="text-8xl font-extrabold font-mono text-rose-500 drop-shadow-[0_0_24px_rgba(244,63,94,0.65)]">4</div>
+      <div class="text-xs text-slate-400 mt-3">Punching in on beat 1</div>
+    </div>
+
+    <!-- ==================== 1. TOP SONG BAR & GLOBAL CONTROLS ==================== -->
+    <header class="shrink-0 bg-[#10131d] border-b border-white/10 z-20">
+      <!-- Brand + Status + Export -->
+      <div class="flex items-center justify-between px-3 pt-2.5 pb-1.5 gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(34,211,238,0.35)]">
+            <svg class="w-4 h-4 text-[#0b0d13]" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 0 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/>
+            </svg>
+          </div>
+          <div class="truncate">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-xs font-extrabold tracking-wide text-white truncate">POCKET BOOTH PRO</h1>
+              <span id="tuningBadge" class="hidden px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-[9px] font-mono font-bold text-cyan-300">Tuning...</span>
+            </div>
+            <div class="text-[10px] text-slate-400 font-mono truncate" id="songSubtitle">C Minor • 140 BPM</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="micStudioToggleBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-[#1b2132] border border-white/10 text-[11px] font-semibold text-slate-200 active:scale-95 transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+            </svg>
+            <span>Mic</span>
+          </button>
+          <button id="openExportBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-cyan-400 to-sky-500 text-[#0b0d13] text-[11px] font-extrabold active:scale-95 transition shadow-[0_0_12px_rgba(34,211,238,0.3)]">
+            Export
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Song Key & Tempo Strip -->
+      <div class="px-3 pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <!-- Root Note -->
+        <select id="rootNoteSelect" aria-label="Root Note" class="bg-[#141824] border border-white/10 rounded-lg px-1.5 py-1 text-[11px] font-mono font-bold text-cyan-300 focus:outline-none">
+          <option value="0">C</option><option value="1">C#</option><option value="2">D</option><option value="3">D#</option>
+          <option value="4">E</option><option value="5">F</option><option value="6">F#</option><option value="7">G</option>
+          <option value="8">G#</option><option value="9">A</option><option value="10">A#</option><option value="11">B</option>
+        </select>
+
+        <!-- Scale -->
+        <select id="scaleSelect" aria-label="Scale" class="bg-[#141824] border border-white/10 rounded-lg px-1.5 py-1 text-[11px] font-semibold text-slate-200 focus:outline-none max-w-[96px]">
+          <option value="minor">Minor</option>
+          <option value="major">Major</option>
+          <option value="harmonicMinor">Harm Minor</option>
+          <option value="pentatonicMinor">Pent Minor</option>
+          <option value="pentatonicMajor">Pent Major</option>
+          <option value="chromatic">Chromatic</option>
+        </select>
+
+        <!-- Orig BPM -->
+        <div class="flex items-center bg-[#141824] border border-white/10 rounded-lg px-1.5 py-0.5 shrink-0" title="Original Beat BPM">
+          <span class="text-[9px] text-slate-400 mr-1">ORIG</span>
+          <input id="origBpmInput" type="number" min="50" max="240" value="140" class="w-9 bg-transparent text-[11px] font-mono font-bold text-slate-200 focus:outline-none text-center" />
+        </div>
+
+        <!-- Target BPM -->
+        <div class="flex items-center bg-[#141824] border border-cyan-400/30 rounded-lg px-1.5 py-0.5 shrink-0" title="Target Song BPM">
+          <span class="text-[9px] text-cyan-400 mr-1">BPM</span>
+          <input id="targetBpmInput" type="number" min="50" max="240" value="140" class="w-9 bg-transparent text-[11px] font-mono font-bold text-cyan-300 focus:outline-none text-center" />
+        </div>
+
+        <!-- TAP Tempo -->
+        <button id="tapTempoBtn" type="button" class="px-2 py-1 rounded-lg bg-[#1b2132] border border-white/10 text-[10px] font-bold text-amber-300 active:scale-95 transition shrink-0">
+          TAP
+        </button>
+
+        <!-- 4-Beat Count-In Toggle -->
+        <button id="countInBtn" type="button" class="px-2 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-[10px] font-bold text-cyan-300 active:scale-95 transition shrink-0">
+          1234
+        </button>
+      </div>
+
+      <!-- ==================== 3. COLLAPSIBLE MIC & STUDIO SETTINGS DRAWER ==================== -->
+      <div id="micStudioDrawer" class="hidden px-3 pb-3 pt-2 bg-[#0d1018] border-t border-white/10 space-y-2.5 text-xs">
+        <!-- Reduce Noise -->
+        <div class="p-2.5 rounded-xl bg-[#141824] border border-white/10 space-y-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold text-white">Reduce Noise (AirPods / Phone)</div>
+              <div class="text-[10px] text-slate-400">Smooth noise gate + hiss & rumble cleanup</div>
+            </div>
+            <button id="reduceNoiseToggle" type="button" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-cyan-400 text-[#0b0d13]">ON</button>
+          </div>
+          <div>
+            <div class="flex justify-between text-[10px] mb-1">
+              <span class="text-slate-300">Noise Gate Threshold</span>
+              <span id="gateThreshVal" class="font-mono text-cyan-300">-42 dB</span>
+            </div>
+            <input id="gateThreshSlider" type="range" min="-60" max="-20" value="-42" />
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-white/5">
+            <span class="text-[10px] text-slate-300">AirPods De-Hiss / 85Hz Rumble Filter</span>
+            <button id="deHissToggle" type="button" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/40">ON</button>
+          </div>
+        </div>
+
+        <!-- Latency Sync Offset -->
+        <div class="p-2.5 rounded-xl bg-[#141824] border border-white/10 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-white">Mic / AirPods Latency Sync</span>
+            <span id="latencyVal" class="font-mono text-[11px] font-bold text-rose-400">-25 ms</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-lat="15" class="lat-preset py-1 rounded-lg bg-[#1b2132] border border-white/10 text-[10px] font-semibold text-slate-300">Wired (15ms)</button>
+            <button type="button" data-lat="25" class="lat-preset py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-[10px] font-bold text-cyan-300">iPhone (25ms)</button>
+            <button type="button" data-lat="180" class="lat-preset py-1 rounded-lg bg-[#1b2132] border border-white/10 text-[10px] font-semibold text-slate-300">AirPods (180ms)</button>
+          </div>
+          <input id="latencySlider" class="rose-slider" type="range" min="0" max="350" value="25" />
+        </div>
+
+        <!-- Global Studio Reverb Style -->
+        <div class="p-2.5 rounded-xl bg-[#141824] border border-white/10 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold text-white">Studio Reverb Space</span>
+          <select id="reverbStyleSelect" class="bg-[#0b0d13] border border-white/15 rounded-lg px-2 py-1 text-[11px] font-semibold text-cyan-300 focus:outline-none">
+            <option value="booth">Tight Booth</option>
+            <option value="plate" selected>Studio Plate</option>
+            <option value="hall">Dark Hall</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== 2. LOGIC-STYLE MULTITRACK TIMELINE & MIXER ==================== -->
+    <!-- Time Ruler & Zoom Bar -->
+    <div class="shrink-0 flex items-center bg-[#0d1018] border-b border-white/10 h-8">
+      <!-- Left Zoom Controls (aligns with track headers) -->
+      <div class="w-[126px] shrink-0 h-full px-2 flex items-center justify-between border-r border-white/10 bg-[#10131d]">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tracks</span>
+        <div class="flex items-center gap-1">
+          <button id="zoomOutBtn" type="button" class="w-5 h-5 rounded bg-[#1b2132] text-slate-200 text-xs font-bold flex items-center justify-center active:scale-90">−</button>
+          <button id="zoomInBtn" type="button" class="w-5 h-5 rounded bg-[#1b2132] text-slate-200 text-xs font-bold flex items-center justify-center active:scale-90">+</button>
+        </div>
+      </div>
+      <!-- Scrubbable Time Ruler -->
+      <div id="rulerScroll" class="flex-1 h-full overflow-x-hidden relative touch-none cursor-pointer">
+        <canvas id="rulerCanvas" class="h-full block"></canvas>
+      </div>
+    </div>
+
+    <!-- Selected Clip Action Bar (Contextual) -->
+    <div id="clipActionBar" class="hidden shrink-0 px-3 py-1.5 bg-[#1b2132] border-b border-cyan-400/30 flex items-center justify-between gap-2 text-[11px]">
+      <span id="selectedClipLabel" class="font-mono font-bold text-cyan-300 truncate">Clip</span>
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="nudgeLeftBtn" type="button" class="px-2 py-1 rounded bg-[#0b0d13] border border-white/10 text-slate-200 font-mono text-[10px] active:scale-95">-10ms</button>
+        <button id="nudgeRightBtn" type="button" class="px-2 py-1 rounded bg-[#0b0d13] border border-white/10 text-slate-200 font-mono text-[10px] active:scale-95">+10ms</button>
+        <button id="reprocessClipBtn" type="button" class="px-2 py-1 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-bold text-[10px] active:scale-95">Re-Tune</button>
+        <button id="deleteClipBtn" type="button" class="px-2 py-1 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold text-[10px] active:scale-95">Del</button>
+      </div>
+    </div>
+
+    <!-- Scrollable Multitrack Area -->
+    <main class="flex-1 overflow-y-auto no-scrollbar bg-[#0b0d13] divide-y divide-white/5" id="tracksContainer">
+
+      <!-- ===== PINNED BEAT TRACK (TRACK 0) ===== -->
+      <div class="bg-[#121622]">
+        <div class="flex items-stretch min-h-[78px]">
+          <!-- Beat Track Header -->
+          <div class="w-[126px] shrink-0 p-2 border-r border-white/10 flex flex-col justify-between bg-[#141824]">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 shrink-0"></span>
+                <span class="text-[11px] font-extrabold text-white truncate" id="beatTrackTitle">BEAT</span>
+              </div>
+              <div class="flex items-center gap-0.5">
+                <button id="beatMuteBtn" type="button" class="w-5 h-5 rounded text-[9px] font-bold bg-white/5 text-slate-400">M</button>
+                <button id="beatSoloBtn" type="button" class="w-5 h-5 rounded text-[9px] font-bold bg-white/5 text-slate-400">S</button>
+              </div>
+            </div>
+
+            <!-- Upload / Built-In Beat Quick Actions -->
+            <div class="grid grid-cols-2 gap-1 my-1">
+              <label class="py-1 px-1 rounded bg-[#1b2132] border border-white/10 text-[9px] font-bold text-slate-200 text-center cursor-pointer active:scale-95 truncate">
+                Upload
+                <input id="beatFileInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg" class="hidden" />
+              </label>
+              <button id="loadDemoBeatBtn" type="button" class="py-1 px-1 rounded bg-cyan-500/20 border border-cyan-400/40 text-[9px] font-bold text-cyan-300 active:scale-95 truncate">
+                140 Trap
+              </button>
+            </div>
+
+            <!-- Beat Volume -->
+            <div class="flex items-center gap-1">
+              <span class="text-[9px] text-slate-400">Vol</span>
+              <input id="beatVolSlider" type="range" min="0" max="125" value="80" />
+            </div>
+          </div>
+
+          <!-- Beat Waveform Lane -->
+          <div class="flex-1 overflow-x-auto no-scrollbar relative timeline-lane-scroll" data-lane="beat">
+            <div class="relative h-full min-h-[78px] beat-lane-inner">
+              <canvas id="beatWaveCanvas" class="block h-full"></canvas>
+              <div id="beatEmptyPrompt" class="pointer-events-none absolute inset-0 flex items-center justify-center text-[11px] text-slate-400 px-3 text-center">
+                Tap <span class="text-cyan-300 font-bold mx-1">140 Trap</span> or <span class="text-white font-semibold mx-1">Upload</span> a beat
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== DYNAMIC VOCAL TRACKS CONTAINER ===== -->
+      <div id="vocalTracksList" class="divide-y divide-white/5">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <!-- ===== + ADD TRACK BUTTON ===== -->
+      <div class="p-3 bg-[#0b0d13]">
+        <button id="openAddTrackBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#141824] hover:bg-[#1b2132] border border-dashed border-cyan-400/40 text-xs font-bold text-cyan-300 flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+          </svg>
+          <span>Add Vocal Track</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- ==================== 5. STICKY BOTTOM TRANSPORT BAR ==================== -->
+    <footer class="shrink-0 bg-[#10131d] border-t border-white/10 px-3 pt-2 safe-bottom z-20">
+      <!-- Live Mic Input Meter + Time Readout -->
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2 flex-1">
+          <span class="text-[9px] font-bold uppercase text-slate-400">Mic</span>
+          <div class="flex-1 h-2 bg-[#141824] rounded-full overflow-hidden border border-white/10">
+            <div id="micMeterBar" class="h-full w-0 bg-gradient-to-r from-cyan-400 via-emerald-400 to-rose-500 transition-[width] duration-75"></div>
+          </div>
+          <span id="livePitchBadge" class="text-[10px] font-mono font-bold text-cyan-300 w-7 text-center">--</span>
+        </div>
+        <div class="text-xs font-mono font-bold text-white bg-[#141824] border border-white/10 px-2 py-0.5 rounded-md">
+          <span id="playheadReadout">0:00.0</span>
+        </div>
+      </div>
+
+      <!-- Transport Buttons -->
+      <div class="flex items-center justify-between gap-2">
+        <!-- Return to Start -->
+        <button id="rewindBtn" type="button" title="Return to Start" class="w-11 h-11 rounded-xl bg-[#141824] border border-white/10 flex items-center justify-center text-slate-200 active:scale-95 transition">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+        </button>
+
+        <!-- Play / Pause -->
+        <button id="playBtn" type="button" title="Play / Pause" class="flex-1 h-11 rounded-xl bg-[#1b2132] border border-cyan-400/40 flex items-center justify-center text-cyan-300 active:scale-95 transition">
+          <svg id="playIcon" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="pauseIcon" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+        </button>
+
+        <!-- Big Red Record / Punch-In -->
+        <button id="recordBtn" type="button" title="Record / Punch-In" class="w-14 h-12 rounded-2xl bg-rose-500 border-2 border-rose-300/40 shadow-[0_0_18px_rgba(244,63,94,0.45)] flex items-center justify-center text-white active:scale-95 transition">
+          <span id="recDot" class="w-4 h-4 rounded-full bg-white transition-all"></span>
+        </button>
+
+        <!-- Stop -->
+        <button id="stopBtn" type="button" title="Stop" class="w-11 h-11 rounded-xl bg-[#141824] border border-white/10 flex items-center justify-center text-slate-200 active:scale-95 transition">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
+        </button>
+      </div>
+    </footer>
+
+    <!-- ==================== MODAL: ADD TRACK PICKER ==================== -->
+    <div id="addTrackModal" class="hidden absolute inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+      <div class="w-full max-w-sm rounded-2xl bg-[#141824] border border-white/15 p-4 space-y-3 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-white">Add Vocal Track</h2>
+          <button id="closeAddTrackModal" type="button" class="text-slate-400 hover:text-white text-xl leading-none px-1">&times;</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-template="lead" class="add-tpl-btn p-3 rounded-xl bg-[#1b2132] border border-emerald-400/40 text-left active:scale-95 transition">
+            <div class="text-xs font-bold text-emerald-300">Lead Vocal</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Crispy Clean • Center</div>
+          </button>
+          <button type="button" data-template="adlibs" class="add-tpl-btn p-3 rounded-xl bg-[#1b2132] border border-purple-400/40 text-left active:scale-95 transition">
+            <div class="text-xs font-bold text-purple-300">Ad-Libs</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Phone EQ • Echo & Verb</div>
+          </button>
+          <button type="button" data-template="doubleL" class="add-tpl-btn p-3 rounded-xl bg-[#1b2132] border border-amber-400/40 text-left active:scale-95 transition">
+            <div class="text-xs font-bold text-amber-300">Double L</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Panned -55% Left</div>
+          </button>
+          <button type="button" data-template="doubleR" class="add-tpl-btn p-3 rounded-xl bg-[#1b2132] border border-rose-400/40 text-left active:scale-95 transition">
+            <div class="text-xs font-bold text-rose-300">Double R</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Panned +55% Right</div>
+          </button>
+          <button type="button" data-template="hook" class="add-tpl-btn p-3 rounded-xl bg-[#1b2132] border border-cyan-400/40 text-left active:scale-95 transition">
+            <div class="text-xs font-bold text-cyan-300">Hook</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Trap Melodic • Glossy</div>
+          </button>
+          <button type="button" data-template="custom" class="add-tpl-btn p-3 rounded-xl bg-[#1b2132] border border-white/15 text-left active:scale-95 transition">
+            <div class="text-xs font-bold text-white">Custom Vocal</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Warm Natural • Clean</div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: EXPORT & SHARE ==================== -->
+    <div id="exportModal" class="hidden absolute inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+      <div class="w-full max-w-sm rounded-2xl bg-[#141824] border border-white/15 p-4 space-y-3 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-white">Export & Share Track</h2>
+          <button id="closeExportModal" type="button" class="text-slate-400 hover:text-white text-xl leading-none px-1">&times;</button>
+        </div>
+        <p class="text-xs text-slate-400">
+          Renders a 16-bit stereo WAV with exact BPM, Auto-Tune, Noise Cleanup, Panning, Preset EQ, Tempo-Synced Delay & Reverb.
+        </p>
+        <div class="space-y-2">
+          <button id="exportFullMixBtn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 text-[#0b0d13] font-extrabold text-xs active:scale-[0.98] transition">
+            Share / Export Full Mix (Beat + Vocals .wav)
+          </button>
+          <button id="exportVocalsOnlyBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#1b2132] border border-white/15 text-white font-bold text-xs active:scale-[0.98] transition">
+            Export Vocals Only (.wav)
+          </button>
+        </div>
+        <div id="exportProgressText" class="hidden text-center text-xs font-mono text-cyan-300 py-1">
+          Rendering audio...
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: MIC PERMISSION HELPER ==================== -->
+    <div id="micHelperModal" class="hidden absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-sm rounded-2xl bg-[#141824] border border-rose-500/40 p-4 space-y-3 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-rose-400">Microphone Access Blocked</h2>
+          <button id="closeMicHelperModal" type="button" class="text-slate-400 hover:text-white text-xl leading-none px-1">&times;</button>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          iPhone Safari and mobile browsers block microphone access inside embedded chat previews or local files. To record:
+        </p>
+        <ol class="text-xs text-slate-300 space-y-1.5 list-decimal list-inside bg-[#0b0d13] p-3 rounded-xl border border-white/10">
+          <li>Host this file on an <span class="text-cyan-300 font-bold">https://</span> link (e.g., rename to <code class="text-white">index.html</code> and drop its folder on <span class="text-white font-semibold">Netlify Drop</span>).</li>
+          <li>Open that link directly in <span class="text-white font-semibold">Safari</span>.</li>
+          <li>Tap <span class="text-white font-semibold">aA / Page Settings → Website Settings → Microphone → Allow</span>.</li>
+        </ol>
+        <button id="micHelperOkBtn" type="button" class="w-full py-2.5 rounded-xl bg-cyan-400 text-[#0b0d13] font-extrabold text-xs">
+          Got It
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * POCKET BOOTH PRO — Multitrack Mobile DAW Engine
+     * Rock-Solid iOS Safari PCM Capture (AudioWorklet + ScriptProcessor Fallback),
+     * Non-Destructive YIN/OLA Auto-Tune, Smart Noise Gate, Shared Live & Offline
+     * Routing Graph, Tempo-Synced Delay, Stereo Impulse Reverb & WAV Share/Export
+     * ============================================================================
+     */
+    (() => {
+      'use strict';
+
+      const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+      const SCALES = {
+        minor: [0, 2, 3, 5, 7, 8, 10],
+        major: [0, 2, 4, 5, 7, 9, 11],
+        harmonicMinor: [0, 2, 3, 5, 7, 8, 11],
+        pentatonicMinor: [0, 3, 5, 7, 10],
+        pentatonicMajor: [0, 2, 4, 7, 9],
+        chromatic: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+      };
+
+      const TRACK_COLORS = ['#10b981', '#a855f7', '#f59e0b', '#fb7185', '#22d3ee', '#38bdf8'];
+
+      const PRESET_CONFIGS = {
+        crispy: { label: 'Crispy Clean', hp: 85, mudGain: -2.5, presFreq: 4500, presGain: 4.0, airFreq: 11000, airGain: 3.5, compThresh: -18, compRatio: 4, phone: false },
+        trap:   { label: 'Trap Melodic', hp: 100, mudGain: -3.2, presFreq: 4200, presGain: 4.5, airFreq: 11000, airGain: 5.0, compThresh: -22, compRatio: 5.5, phone: false },
+        phone:  { label: 'Ad-Lib Phone', hp: 450, lp: 3000, mudGain: 0, presFreq: 1600, presGain: 3.5, airFreq: 10000, airGain: -6, compThresh: -20, compRatio: 6, phone: true },
+        warm:   { label: 'Warm Natural', hp: 80, mudGain: -0.8, presFreq: 3200, presGain: 1.5, airFreq: 9500, airGain: 1.8, compThresh: -14, compRatio: 2.5, phone: false },
+        raw:    { label: 'Raw / Dry', bypass: true }
+      };
+
+      // -------------------- APPLICATION STATE --------------------
+      const state = {
+        audioCtx: null,
+        rootNote: 0, // C
+        scale: 'minor',
+        origBpm: 140,
+        targetBpm: 140,
+        countIn: true,
+
+        // Beat Track (Track 0)
+        beatBuffer: null,
+        beatName: 'BEAT',
+        beatVolume: 0.80,
+        beatMuted: false,
+        beatSolo: false,
+
+        // Mic & Studio Global Settings
+        reduceNoise: true,
+        gateThreshDb: -42,
+        deHiss: true,
+        latencyMs: 25,
+        reverbStyle: 'plate',
+        reverbIR: null,
+
+        // Multitrack Vocal Lanes
+        tracks: [
+          {
+            id: 1, name: 'Lead Vocal', color: '#10b981', armed: true, muted: false, solo: false, expanded: false,
+            volume: 1.0, pan: 0, preset: 'crispy',
+            atEnabled: true, retuneSpeedMs: 12, atStrength: 0.85,
+            reverbSend: 0.22, delaySend: 0.08,
+            clips: [] // { id, rawSamples, sampleRate, startTime, processedBuffer }
+          },
+          {
+            id: 2, name: 'Ad-Libs', color: '#a855f7', armed: false, muted: false, solo: false, expanded: false,
+            volume: 0.82, pan: 0, preset: 'phone',
+            atEnabled: true, retuneSpeedMs: 8, atStrength: 0.90,
+            reverbSend: 0.55, delaySend: 0.45,
+            clips: []
+          }
+        ],
+        nextTrackId: 3,
+        nextClipId: 1,
+        selectedClip: null, // { trackId, clipId }
+
+        // Timeline & Transport
+        pixelsPerSec: 42,
+        scrollLeft: 0,
+        playheadTime: 0,
+        isPlaying: false,
+        isRecording: false,
+        playStartCtxTime: 0,
+        playStartOffset: 0,
+        activeSources: [],
+
+        // Recording Capture
+        micStream: null,
+        micSource: null,
+        micAnalyser: null,
+        captureNode: null,
+        workletLoaded: false,
+        recChunks: [],
+        recStartTime: 0,
+        recTrackId: null,
+
+        tapTimes: [],
+        reprocessTimer: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      // -------------------- TOAST --------------------
+      let toastTimer = null;
+      function showToast(msg, ms = 2200) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.style.opacity = '1';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.style.opacity = '0'; }, ms);
+      }
+
+      // -------------------- AUDIO CONTEXT (iOS SAFARI SAFE) --------------------
+      function ensureAudioContext() {
+        if (!state.audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          state.audioCtx = new AC();
+          state.reverbIR = generateReverbIR(state.audioCtx, state.reverbStyle);
+        }
+        if (state.audioCtx.state === 'suspended') {
+          state.audioCtx.resume();
+        }
+        return state.audioCtx;
+      }
+
+      ['touchstart', 'click'].forEach(evt => {
+        window.addEventListener(evt, () => {
+          if (state.audioCtx && state.audioCtx.state === 'suspended') {
+            state.audioCtx.resume();
+          }
+        }, { passive: true });
+      });
+
+      // -------------------- SYNTHETIC STEREO REVERB IR --------------------
+      function generateReverbIR(ctx, style) {
+        const sr = ctx.sampleRate;
+        const cfg = {
+          booth: { dur: 0.65, decay: 3.2, lp: 5500 },
+          plate: { dur: 1.55, decay: 2.3, lp: 7200 },
+          hall:  { dur: 2.85, decay: 1.8, lp: 4200 }
+        }[style] || { dur: 1.55, decay: 2.3, lp: 7200 };
+
+        const len = Math.max(1, Math.floor(sr * cfg.dur));
+        const ir = ctx.createBuffer(2, len, sr);
+        const hpAlpha = Math.exp(-2 * Math.PI * 260 / sr);
+        const lpAlpha = Math.exp(-2 * Math.PI * cfg.lp / sr);
+
+        for (let ch = 0; ch < 2; ch++) {
+          const d = ir.getChannelData(ch);
+          let hp = 0, lp = 0, prev = 0;
+          for (let i = 0; i < len; i++) {
+            const t = i / len;
+            const env = Math.pow(1 - t, cfg.decay) * (i < sr * 0.012 ? i / (sr * 0.012) : 1);
+            const n = (Math.random() * 2 - 1) * env;
+            hp = hpAlpha * (hp + n - prev);
+            prev = n;
+            lp = lp + (1 - lpAlpha) * (hp - lp);
+            d[i] = lp * 0.65;
+          }
+        }
+        return ir;
+      }
+
+      // -------------------- BUILT-IN 140 BPM STEREO TRAP BEAT --------------------
+      async function generateBuiltInTrapBeat() {
+        const ac = ensureAudioContext();
+        const bpm = 140;
+        const beatDur = 60 / bpm;
+        const bars = 8;
+        const totalDur = bars * 4 * beatDur;
+        const sr = ac.sampleRate;
+        const offline = new OfflineAudioContext(2, Math.ceil(totalDur * sr), sr);
+
+        const master = offline.createGain();
+        master.gain.value = 0.85;
+        master.connect(offline.destination);
+
+        // 808 Bass (C minor progression)
+        const bassNotes = [32.70, 32.70, 25.96, 21.83];
+        const kickSteps = [0, 3, 6, 10, 14];
+        for (let bar = 0; bar < bars; bar++) {
+          const rootFreq = bassNotes[bar % bassNotes.length];
+          for (const step of kickSteps) {
+            const t = (bar * 16 + step) * (beatDur / 4);
+            const osc = offline.createOscillator();
+            const g = offline.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(rootFreq * 4.4, t);
+            osc.frequency.exponentialRampToValueAtTime(rootFreq, t + 0.045);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.92, t + 0.008);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+            osc.connect(g); g.connect(master);
+            osc.start(t); osc.stop(t + 0.45);
+          }
+        }
+
+        // Noise buffer for snare & hats
+        const noiseBuf = offline.createBuffer(1, Math.floor(sr * 0.25), sr);
+        const nd = noiseBuf.getChannelData(0);
+        for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+
+        // Clap / Snare on beat 3
+        for (let bar = 0; bar < bars; bar++) {
+          const t = (bar * 4 + 2) * beatDur;
+          const src = offline.createBufferSource();
+          src.buffer = noiseBuf;
+          const bp = offline.createBiquadFilter();
+          bp.type = 'bandpass'; bp.frequency.value = 1850; bp.Q.value = 0.9;
+          const g = offline.createGain();
+          g.gain.setValueAtTime(0.75, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+          src.connect(bp); bp.connect(g); g.connect(master);
+          src.start(t);
+
+          const body = offline.createOscillator();
+          const bg = offline.createGain();
+          body.type = 'triangle';
+          body.frequency.setValueAtTime(205, t);
+          body.frequency.exponentialRampToValueAtTime(110, t + 0.08);
+          bg.gain.setValueAtTime(0.42, t);
+          bg.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+          body.connect(bg); bg.connect(master);
+          body.start(t); body.stop(t + 0.12);
+        }
+
+        // Crisp Hi-Hats with 32nd rolls
+        for (let bar = 0; bar < bars; bar++) {
+          for (let step = 0; step < 16; step++) {
+            const t = (bar * 16 + step) * (beatDur / 4);
+            const isRoll = (step === 11 || step === 15) && (bar % 2 === 1);
+            const sub = isRoll ? 3 : 1;
+            for (let s = 0; s < sub; s++) {
+              const ht = t + s * (beatDur / 12);
+              const src = offline.createBufferSource();
+              src.buffer = noiseBuf;
+              const hp = offline.createBiquadFilter();
+              hp.type = 'highpass'; hp.frequency.value = 8000;
+              const g = offline.createGain();
+              g.gain.setValueAtTime(step % 2 === 0 ? 0.28 : 0.15, ht);
+              g.gain.exponentialRampToValueAtTime(0.001, ht + 0.042);
+              src.connect(hp); hp.connect(g); g.connect(master);
+              src.start(ht); src.stop(ht + 0.05);
+            }
+          }
+        }
+
+        // Dark Bell Melody (C minor)
+        const chords = [
+          [261.63, 311.13, 392.00],
+          [261.63, 311.13, 392.00],
+          [207.65, 261.63, 311.13],
+          [196.00, 246.94, 293.66]
+        ];
+        for (let bar = 0; bar < bars; bar++) {
+          const chord = chords[bar % chords.length];
+          const t = bar * 4 * beatDur;
+          chord.forEach((freq, idx) => {
+            const osc = offline.createOscillator();
+            const lp = offline.createBiquadFilter();
+            const g = offline.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = freq;
+            lp.type = 'lowpass';
+            lp.frequency.setValueAtTime(1700, t);
+            lp.frequency.exponentialRampToValueAtTime(420, t + 3.4 * beatDur);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.11, t + 0.02 + idx * 0.015);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 3.7 * beatDur);
+            osc.connect(lp); lp.connect(g); g.connect(master);
+            osc.start(t); osc.stop(t + 3.8 * beatDur);
+          });
+        }
+
+        return await offline.startRendering();
+      }
+
+      // -------------------- NON-DESTRUCTIVE DSP: REDUCE NOISE + YIN/OLA AUTO-TUNE --------------------
+      function getAllowedMidiNotes(root, scaleKey) {
+        const intervals = SCALES[scaleKey] || SCALES.minor;
+        const allowed = [];
+        for (let m = 24; m <= 96; m++) {
+          if (intervals.includes(((m - root) % 12 + 12) % 12)) allowed.push(m);
+        }
+        return allowed;
+      }
+
+      const freqToMidi = (f) => 69 + 12 * Math.log2(f / 440);
+      const midiToFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+      const midiToNoteName = (m) => {
+        const r = Math.round(m);
+        return NOTE_NAMES[((r % 12) + 12) % 12] + (Math.floor(r / 12) - 1);
+      };
+
+      function detectPitchYIN(frame, sr, minFreq = 75, maxFreq = 850) {
+        const N = frame.length;
+        const halfN = Math.floor(N / 2);
+        const minLag = Math.max(2, Math.floor(sr / maxFreq));
+        const maxLag = Math.min(halfN - 1, Math.floor(sr / minFreq));
+
+        let energy = 0;
+        for (let i = 0; i < N; i++) energy += frame[i] * frame[i];
+        const rms = Math.sqrt(energy / N);
+        if (rms < 0.0055) return { freq: 0, rms };
+
+        const diff = new Float32Array(maxLag + 1);
+        for (let tau = minLag; tau <= maxLag; tau++) {
+          let sum = 0;
+          for (let i = 0; i < halfN; i++) {
+            const d = frame[i] - frame[i + tau];
+            sum += d * d;
+          }
+          diff[tau] = sum;
+        }
+
+        const cmnd = new Float32Array(maxLag + 1);
+        cmnd[0] = 1;
+        let runSum = 0;
+        let bestTau = -1;
+        let minVal = 1.0;
+
+        for (let tau = 1; tau <= maxLag; tau++) {
+          runSum += diff[tau];
+          cmnd[tau] = runSum > 0 ? (diff[tau] * tau) / runSum : 1;
+          if (tau >= minLag) {
+            if (cmnd[tau] < 0.20) {
+              while (tau + 1 <= maxLag && cmnd[tau + 1] < cmnd[tau]) tau++;
+              bestTau = tau;
+              minVal = cmnd[tau];
+              break;
+            }
+            if (cmnd[tau] < minVal) {
+              minVal = cmnd[tau];
+              bestTau = tau;
+            }
+          }
+        }
+
+        if (bestTau === -1 || minVal > 0.26) return { freq: 0, rms };
+
+        let betterTau = bestTau;
+        if (bestTau > minLag && bestTau < maxLag) {
+          const s0 = cmnd[bestTau - 1], s1 = cmnd[bestTau], s2 = cmnd[bestTau + 1];
+          const denom = 2 * s1 - s2 - s0;
+          if (Math.abs(denom) > 1e-6) betterTau = bestTau + (s2 - s0) / (2 * denom);
+        }
+        return { freq: sr / betterTau, rms };
+      }
+
+      /**
+       * Processes a single clip non-destructively from clip.rawSamples -> clip.processedBuffer
+       */
+      function processClipDSP(track, clip) {
+        if (!clip.rawSamples || clip.rawSamples.length === 0) return;
+        const ac = ensureAudioContext();
+        const sr = clip.sampleRate;
+        const raw = clip.rawSamples;
+        const N = raw.length;
+        const cleaned = new Float32Array(N);
+
+        // 1. Reduce Noise DSP: 2nd-order Butterworth 85Hz HPF + Smooth RMS Downward Expander + De-Hiss
+        if (state.reduceNoise) {
+          // 2nd-order High-Pass Filter (85Hz)
+          const fc = state.deHiss ? 85 : 55;
+          const w0 = 2 * Math.PI * fc / sr;
+          const cosW = Math.cos(w0), sinW = Math.sin(w0);
+          const alpha = sinW / Math.SQRT2;
+          const b0 = (1 + cosW) / 2, b1 = -(1 + cosW), b2 = (1 + cosW) / 2;
+          const a0 = 1 + alpha, a1 = -2 * cosW, a2 = 1 - alpha;
+          const nb0 = b0 / a0, nb1 = b1 / a0, nb2 = b2 / a0, na1 = a1 / a0, na2 = a2 / a0;
+
+          let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+          const hpBuf = new Float32Array(N);
+          for (let i = 0; i < N; i++) {
+            const x0 = raw[i];
+            const y0 = nb0 * x0 + nb1 * x1 + nb2 * x2 - na1 * y1 - na2 * y2;
+            x2 = x1; x1 = x0; y2 = y1; y1 = y0;
+            hpBuf[i] = y0;
+          }
+
+          // Smooth RMS Envelope Downward Expander (Noise Gate)
+          const threshLin = Math.pow(10, state.gateThreshDb / 20);
+          const atk = Math.exp(-1 / (sr * 0.008));
+          const rel = Math.exp(-1 / (sr * 0.12));
+          let env = 0;
+          let gain = 1;
+          let hissLp = 0;
+          const hissAlpha = Math.exp(-2 * Math.PI * 10500 / sr);
+
+          for (let i = 0; i < N; i++) {
+            const s = hpBuf[i];
+            const absS = Math.abs(s);
+            env = absS > env ? (atk * env + (1 - atk) * absS) : (rel * env + (1 - rel) * absS);
+
+            let targetGain = 1.0;
+            if (env < threshLin) {
+              const ratio = env / Math.max(1e-6, threshLin);
+              targetGain = 0.04 + 0.96 * Math.pow(ratio, 2.2);
+            }
+            gain = targetGain > gain ? (0.97 * gain + 0.03 * targetGain) : (0.995 * gain + 0.005 * targetGain);
+
+            let outSample = s * gain;
+            if (state.deHiss) {
+              // Gentle high-frequency hiss smoothing when signal is quiet
+              hissLp = hissLp + (1 - hissAlpha) * (outSample - hissLp);
+              const hissBlend = gain < 0.7 ? 0.55 : 0.12;
+              outSample = outSample * (1 - hissBlend) + hissLp * hissBlend;
+            }
+            cleaned[i] = outSample;
+          }
+        } else {
+          cleaned.set(raw);
+        }
+
+        // 2. Crispy Auto-Tune DSP: YIN + Hann-Windowed Overlap-Add
+        let finalData = cleaned;
+        if (track.atEnabled && track.atStrength > 0) {
+          const frameSize = 1024;
+          const hopSize = 256;
+          const out = new Float32Array(N);
+          const norm = new Float32Array(N);
+          const hann = new Float32Array(frameSize);
+          for (let i = 0; i < frameSize; i++) {
+            hann[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (frameSize - 1)));
+          }
+
+          const allowedMidi = getAllowedMidiNotes(state.rootNote, state.scale);
+          const hopMs = (hopSize / sr) * 1000;
+          const smoothAlpha = track.retuneSpeedMs <= 1 ? 1.0 : (1 - Math.exp(-hopMs / track.retuneSpeedMs));
+          let smoothRatio = 1.0;
+          const frameBuf = new Float32Array(frameSize);
+
+          for (let pos = 0; pos + frameSize < N; pos += hopSize) {
+            for (let i = 0; i < frameSize; i++) frameBuf[i] = cleaned[pos + i];
+            const { freq } = detectPitchYIN(frameBuf, sr);
+
+            if (freq > 0) {
+              const midi = freqToMidi(freq);
+              let nearest = allowedMidi[0], minDist = Infinity;
+              for (let k = 0; k < allowedMidi.length; k++) {
+                const d = Math.abs(allowedMidi[k] - midi);
+                if (d < minDist) { minDist = d; nearest = allowedMidi[k]; }
+              }
+              let targetRatio = midiToFreq(nearest) / freq;
+              targetRatio = Math.max(0.75, Math.min(1.35, targetRatio));
+              smoothRatio += smoothAlpha * (targetRatio - smoothRatio);
+            } else {
+              smoothRatio += 0.35 * (1.0 - smoothRatio);
+            }
+
+            const half = frameSize / 2;
+            const ratio = Math.abs(smoothRatio - 1.0) < 0.003 ? 1.0 : smoothRatio;
+            for (let i = 0; i < frameSize; i++) {
+              const srcIdx = half + (i - half) * ratio;
+              const i0 = Math.floor(srcIdx);
+              const frac = srcIdx - i0;
+              let s = 0;
+              if (i0 >= 0 && i0 + 1 < frameSize) {
+                s = frameBuf[i0] * (1 - frac) + frameBuf[i0 + 1] * frac;
+              }
+              const w = hann[i];
+              out[pos + i] += s * w;
+              norm[pos + i] += w;
+            }
+          }
+
+          const wet = track.atStrength;
+          const dry = 1 - wet;
+          finalData = new Float32Array(N);
+          for (let i = 0; i < N; i++) {
+            const tuned = norm[i] > 1e-4 ? out[i] / norm[i] : cleaned[i];
+            finalData[i] = tuned * wet + cleaned[i] * dry;
+          }
+        }
+
+        const buf = ac.createBuffer(1, N, sr);
+        buf.copyToChannel(finalData, 0);
+        clip.processedBuffer = buf;
+      }
+
+      function scheduleReprocess(targetTrackId = null) {
+        const tracksToRun = targetTrackId
+          ? state.tracks.filter(t => t.id === targetTrackId)
+          : state.tracks;
+        const hasClips = tracksToRun.some(t => t.clips.length > 0);
+        if (!hasClips) return;
+
+        $('tuningBadge').classList.remove('hidden');
+        clearTimeout(state.reprocessTimer);
+        state.reprocessTimer = setTimeout(() => {
+          tracksToRun.forEach(t => t.clips.forEach(c => processClipDSP(t, c)));
+          $('tuningBadge').classList.add('hidden');
+          renderAllWaveforms();
+        }, 45);
+      }
+
+      // -------------------- SHARED WEB AUDIO ROUTING GRAPH (LIVE + OFFLINE) --------------------
+      function makeSaturationCurve(amount = 22) {
+        const n = 44100;
+        const curve = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+          const x = (i * 2) / n - 1;
+          curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+        }
+        return curve;
+      }
+
+      function createVocalTrackBus(ctx, track, masterDest, reverbBus, delayBus) {
+        const input = ctx.createGain();
+        const preset = PRESET_CONFIGS[track.preset] || PRESET_CONFIGS.crispy;
+        let lastNode = input;
+
+        if (!preset.bypass) {
+          // High-Pass
+          const hp = ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = preset.hp || 85;
+          lastNode.connect(hp);
+          lastNode = hp;
+
+          // Optional Bandpass / Low-Pass + Saturation for Ad-Lib Phone
+          if (preset.phone) {
+            const lp = ctx.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.value = preset.lp || 3000;
+            const drive = ctx.createWaveShaper();
+            drive.curve = makeSaturationCurve(18);
+            drive.oversample = '2x';
+            lastNode.connect(lp);
+            lp.connect(drive);
+            lastNode = drive;
+          }
+
+          // De-mud cut
+          if (preset.mudGain) {
+            const mud = ctx.createBiquadFilter();
+            mud.type = 'peaking';
+            mud.frequency.value = 300;
+            mud.Q.value = 1.2;
+            mud.gain.value = preset.mudGain;
+            lastNode.connect(mud);
+            lastNode = mud;
+          }
+
+          // Presence
+          const pres = ctx.createBiquadFilter();
+          pres.type = 'peaking';
+          pres.frequency.value = preset.presFreq || 4200;
+          pres.Q.value = 1.1;
+          pres.gain.value = preset.presGain || 2;
+          lastNode.connect(pres);
+          lastNode = pres;
+
+          // Air Shelf
+          const air = ctx.createBiquadFilter();
+          air.type = 'highshelf';
+          air.frequency.value = preset.airFreq || 11000;
+          air.gain.value = preset.airGain || 2;
+          lastNode.connect(air);
+          lastNode = air;
+
+          // Vocal Compressor
+          const comp = ctx.createDynamicsCompressor();
+          comp.threshold.value = preset.compThresh || -18;
+          comp.knee.value = 10;
+          comp.ratio.value = preset.compRatio || 4;
+          comp.attack.value = 0.008;
+          comp.release.value = 0.14;
+          lastNode.connect(comp);
+          lastNode = comp;
+        }
+
+        // Volume & Pan
+        const vol = ctx.createGain();
+        vol.gain.value = track.volume;
+        lastNode.connect(vol);
+
+        if (typeof ctx.createStereoPanner === 'function') {
+          const panner = ctx.createStereoPanner();
+          panner.pan.value = track.pan;
+          vol.connect(panner);
+          panner.connect(masterDest);
+        } else {
+          vol.connect(masterDest);
+        }
+
+        // Parallel Reverb Send
+        if (track.reverbSend > 0 && reverbBus) {
+          const rSend = ctx.createGain();
+          rSend.gain.value = track.reverbSend * 0.9;
+          vol.connect(rSend);
+          rSend.connect(reverbBus);
+        }
+
+        // Parallel Tempo-Synced Delay Send
+        if (track.delaySend > 0 && delayBus) {
+          const dSend = ctx.createGain();
+          dSend.gain.value = track.delaySend * 0.65;
+          vol.connect(dSend);
+          dSend.connect(delayBus);
+        }
+
+        return input;
+      }
+
+      /**
+       * Unified graph builder used for BOTH Live Playback and Offline WAV Export
+       */
+      function scheduleProjectGraph(ctx, startOffset, options = {}) {
+        const { vocalsOnly = false, excludeTrackId = null, startTimeBase = 0 } = options;
+        const sources = [];
+
+        // Master Limiter
+        const limiter = ctx.createDynamicsCompressor();
+        limiter.threshold.value = -1.5;
+        limiter.knee.value = 4;
+        limiter.ratio.value = 12;
+        limiter.attack.value = 0.002;
+        limiter.release.value = 0.08;
+        limiter.connect(ctx.destination);
+
+        // Shared Reverb Return Bus
+        const ir = options.offline ? generateReverbIR(ctx, state.reverbStyle) : state.reverbIR;
+        let reverbBus = null;
+        if (ir) {
+          reverbBus = ctx.createConvolver();
+          reverbBus.buffer = ir;
+          reverbBus.connect(limiter);
+        }
+
+        // Shared Tempo-Synced 1/4-Note Stereo Delay Return Bus
+        const delayBus = ctx.createGain();
+        const quarterSec = Math.max(0.12, Math.min(1.2, 60 / Math.max(50, state.targetBpm)));
+        const delayNode = ctx.createDelay(2.0);
+        delayNode.delayTime.value = quarterSec;
+        const fbGain = ctx.createGain();
+        fbGain.gain.value = 0.34;
+        const delayFilter = ctx.createBiquadFilter();
+        delayFilter.type = 'bandpass';
+        delayFilter.frequency.value = 1600;
+        delayFilter.Q.value = 0.7;
+
+        delayBus.connect(delayNode);
+        delayNode.connect(delayFilter);
+        delayFilter.connect(fbGain);
+        fbGain.connect(delayNode);
+        delayFilter.connect(limiter);
+
+        const anySolo = state.beatSolo || state.tracks.some(t => t.solo);
+
+        // 1. Beat Track
+        if (!vocalsOnly && state.beatBuffer && !state.beatMuted && (!anySolo || state.beatSolo)) {
+          const rate = state.targetBpm / Math.max(1, state.origBpm);
+          const beatDur = state.beatBuffer.duration / rate;
+          if (startOffset < beatDur) {
+            const bSrc = ctx.createBufferSource();
+            bSrc.buffer = state.beatBuffer;
+            bSrc.playbackRate.value = rate;
+            const bGain = ctx.createGain();
+            bGain.gain.value = state.beatVolume;
+            bSrc.connect(bGain);
+            bGain.connect(limiter);
+            bSrc.start(startTimeBase, startOffset * rate);
+            sources.push(bSrc);
+          }
+        }
+
+        // 2. Vocal Tracks & Clips
+        state.tracks.forEach(track => {
+          if (track.id === excludeTrackId) return;
+          if (track.muted) return;
+          if (anySolo && !track.solo) return;
+          if (track.clips.length === 0) return;
+
+          const trackBus = createVocalTrackBus(ctx, track, limiter, reverbBus, delayBus);
+          track.clips.forEach(clip => {
+            if (!clip.processedBuffer) return;
+            const clipStart = clip.startTime;
+            const clipEnd = clipStart + clip.processedBuffer.duration;
+            if (clipEnd <= startOffset) return;
+
+            const src = ctx.createBufferSource();
+            src.buffer = clip.processedBuffer;
+            src.connect(trackBus);
+
+            if (clipStart >= startOffset) {
+              src.start(startTimeBase + (clipStart - startOffset), 0);
+            } else {
+              src.start(startTimeBase, startOffset - clipStart);
+            }
+            sources.push(src);
+          });
+        });
+
+        return sources;
+      }
+
+      // -------------------- TIMELINE DURATION & PLAYBACK --------------------
+      function getProjectDuration() {
+        const rate = state.targetBpm / Math.max(1, state.origBpm);
+        let dur = state.beatBuffer ? state.beatBuffer.duration / rate : 0;
+        state.tracks.forEach(t => {
+          t.clips.forEach(c => {
+            if (c.processedBuffer) {
+              const end = c.startTime + c.processedBuffer.duration;
+              if (end > dur) dur = end;
+            }
+          });
+        });
+        return Math.max(dur, 16); // Minimum 16s timeline view
+      }
+
+      function getActualContentDuration() {
+        const rate = state.targetBpm / Math.max(1, state.origBpm);
+        let dur = state.beatBuffer ? state.beatBuffer.duration / rate : 0;
+        state.tracks.forEach(t => {
+          t.clips.forEach(c => {
+            if (c.processedBuffer) {
+              const end = c.startTime + c.processedBuffer.duration;
+              if (end > dur) dur = end;
+            }
+          });
+        });
+        return dur;
+      }
+
+      function stopPlayback() {
+        state.activeSources.forEach(s => {
+          try { s.stop(); } catch (_) {}
+          try { s.disconnect(); } catch (_) {}
+        });
+        state.activeSources = [];
+        state.isPlaying = false;
+        updateTransportUI();
+      }
+
+      function startPlayback(fromTime = state.playheadTime, forRecording = false) {
+        const ac = ensureAudioContext();
+        stopPlayback();
+        const contentDur = getActualContentDuration();
+        if (!forRecording && contentDur <= 0) {
+          showToast('Load a beat or record a vocal first');
+          return;
+        }
+
+        const startOff = (!forRecording && contentDur > 0 && fromTime >= contentDur - 0.05) ? 0 : Math.max(0, fromTime);
+        state.playStartOffset = startOff;
+        state.playStartCtxTime = ac.currentTime;
+        state.isPlaying = true;
+
+        state.activeSources = scheduleProjectGraph(ac, startOff, {
+          vocalsOnly: false,
+          excludeTrackId: null,
+          startTimeBase: ac.currentTime,
+          offline: false
+        });
+        updateTransportUI();
+      }
+
+      // -------------------- ROCK-SOLID iOS PCM RECORDING (AUDIOWORKLET + FALLBACK) --------------------
+      async function setupMicCaptureNode(ac, stream) {
+        state.micSource = ac.createMediaStreamSource(stream);
+        state.micAnalyser = ac.createAnalyser();
+        state.micAnalyser.fftSize = 1024;
+        state.micSource.connect(state.micAnalyser);
+
+        const silent = ac.createGain();
+        silent.gain.value = 0;
+
+        // Try inline AudioWorklet first, fallback to ScriptProcessorNode
+        if (ac.audioWorklet && typeof AudioWorkletNode !== 'undefined') {
+          try {
+            if (!state.workletLoaded) {
+              const code = `
+                class PcmCaptureProcessor extends AudioWorkletProcessor {
+                  process(inputs) {
+                    const input = inputs[0];
+                    if (input && input[0] && input[0].length > 0) {
+                      this.port.postMessage(new Float32Array(input[0]));
+                    }
+                    return true;
+                  }
+                }
+                registerProcessor('pcm-capture-processor', PcmCaptureProcessor);
+              `;
+              const blob = new Blob([code], { type: 'application/javascript' });
+              const url = URL.createObjectURL(blob);
+              await ac.audioWorklet.addModule(url);
+              URL.revokeObjectURL(url);
+              state.workletLoaded = true;
+            }
+            const node = new AudioWorkletNode(ac, 'pcm-capture-processor');
+            node.port.onmessage = (e) => {
+              if (state.isRecording) state.recChunks.push(e.data);
+            };
+            state.micSource.connect(node);
+            node.connect(silent);
+            silent.connect(ac.destination);
+            state.captureNode = node;
+            return;
+          } catch (_) {
+            // Fallback below
+          }
+        }
+
+        // ScriptProcessorNode fallback
+        const sp = ac.createScriptProcessor(2048, 1, 1);
+        sp.onaudioprocess = (e) => {
+          if (!state.isRecording) return;
+          state.recChunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+        };
+        state.micSource.connect(sp);
+        sp.connect(silent);
+        silent.connect(ac.destination);
+        state.captureNode = sp;
+      }
+
+      async function playCountIn() {
+        const ac = ensureAudioContext();
+        const beatSec = 60 / Math.max(50, state.targetBpm);
+        const overlay = $('countInOverlay');
+        const numEl = $('countInNumber');
+        overlay.classList.remove('hidden');
+
+        for (let i = 4; i >= 1; i--) {
+          numEl.textContent = i;
+          numEl.classList.remove('count-pop');
+          void numEl.offsetWidth;
+          numEl.classList.add('count-pop');
+
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = i === 4 ? 1250 : 880;
+          g.gain.setValueAtTime(0.32, ac.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.055);
+          osc.connect(g); g.connect(ac.destination);
+          osc.start(); osc.stop(ac.currentTime + 0.065);
+
+          await new Promise(r => setTimeout(r, beatSec * 1000));
+        }
+        overlay.classList.add('hidden');
+      }
+
+      async function startRecording() {
+        const armedTrack = state.tracks.find(t => t.armed) || state.tracks[0];
+        if (!armedTrack) {
+          showToast('Add a vocal track first');
+          return;
+        }
+        armedTrack.armed = true;
+
+        const ac = ensureAudioContext();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          $('micHelperModal').classList.remove('hidden');
+          return;
+        }
+
+        try {
+          if (!state.micStream) {
+            try {
+              state.micStream = await navigator.mediaDevices.getUserMedia({
+                audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+              });
+            } catch (_) {
+              state.micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            }
+          }
+        } catch (err) {
+          $('micHelperModal').classList.remove('hidden');
+          return;
+        }
+
+        if (state.countIn) {
+          await playCountIn();
+        }
+
+        state.recChunks = [];
+        state.recStartTime = state.playheadTime;
+        state.recTrackId = armedTrack.id;
+        state.isRecording = true;
+
+        await setupMicCaptureNode(ac, state.micStream);
+        startPlayback(state.playheadTime, true);
+        updateTransportUI();
+        showToast(`Recording on "${armedTrack.name}"`);
+      }
+
+      function stopRecording() {
+        if (!state.isRecording) return;
+        state.isRecording = false;
+        stopPlayback();
+
+        if (state.captureNode) {
+          try { state.captureNode.disconnect(); } catch (_) {}
+          state.captureNode = null;
+        }
+        if (state.micSource) {
+          try { state.micSource.disconnect(); } catch (_) {}
+          state.micSource = null;
+        }
+
+        const totalLen = state.recChunks.reduce((acc, c) => acc + c.length, 0);
+        if (totalLen > 0) {
+          const merged = new Float32Array(totalLen);
+          let off = 0;
+          for (const ch of state.recChunks) { merged.set(ch, off); off += ch.length; }
+
+          const track = state.tracks.find(t => t.id === state.recTrackId);
+          if (track) {
+            // Pull clip backward by latencyMs so it locks to the beat grid
+            const adjustedStart = Math.max(0, state.recStartTime - state.latencyMs / 1000);
+            const clip = {
+              id: state.nextClipId++,
+              rawSamples: merged,
+              sampleRate: state.audioCtx.sampleRate,
+              startTime: adjustedStart,
+              processedBuffer: null
+            };
+            processClipDSP(track, clip);
+            track.clips.push(clip);
+            state.selectedClip = { trackId: track.id, clipId: clip.id };
+            updateClipActionBar();
+            renderVocalTracks();
+            renderAllWaveforms();
+            showToast(`Saved clip to "${track.name}"`);
+          }
+        }
+        state.recChunks = [];
+        $('micMeterBar').style.width = '0%';
+        $('livePitchBadge').textContent = '--';
+        updateTransportUI();
+      }
+
+      // -------------------- OFFLINE WAV EXPORT & WEB SHARE --------------------
+      function encodeWAV(audioBuffer) {
+        const numCh = audioBuffer.numberOfChannels;
+        const sr = audioBuffer.sampleRate;
+        const length = audioBuffer.length;
+        const blockAlign = numCh * 2;
+        const dataSize = length * blockAlign;
+        const buf = new ArrayBuffer(44 + dataSize);
+        const view = new DataView(buf);
+        const str = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+
+        str(0, 'RIFF'); view.setUint32(4, 36 + dataSize, true); str(8, 'WAVE');
+        str(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+        view.setUint16(22, numCh, true); view.setUint32(24, sr, true);
+        view.setUint32(28, sr * blockAlign, true); view.setUint16(32, blockAlign, true);
+        view.setUint16(34, 16, true); str(36, 'data'); view.setUint32(40, dataSize, true);
+
+        const chans = [];
+        for (let c = 0; c < numCh; c++) chans.push(audioBuffer.getChannelData(c));
+        let p = 44;
+        for (let i = 0; i < length; i++) {
+          for (let c = 0; c < numCh; c++) {
+            const s = Math.max(-1, Math.min(1, chans[c][i]));
+            view.setInt16(p, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+            p += 2;
+          }
+        }
+        return new Blob([buf], { type: 'audio/wav' });
+      }
+
+      async function exportTrack(vocalsOnly = false) {
+        const dur = getActualContentDuration();
+        if (dur <= 0.1) {
+          showToast('Nothing to export yet');
+          return;
+        }
+        const prog = $('exportProgressText');
+        prog.classList.remove('hidden');
+        prog.textContent = 'Rendering 16-bit stereo WAV...';
+
+        try {
+          const ac = ensureAudioContext();
+          const sr = ac.sampleRate;
+          const offline = new OfflineAudioContext(2, Math.ceil((dur + 1.5) * sr), sr);
+          scheduleProjectGraph(offline, 0, { vocalsOnly, startTimeBase: 0, offline: true });
+
+          const rendered = await offline.startRendering();
+          const blob = encodeWAV(rendered);
+          const filename = vocalsOnly ? 'pocket-booth-vocals.wav' : 'pocket-booth-pro-mix.wav';
+          const file = new File([blob], filename, { type: 'audio/wav' });
+
+          prog.textContent = 'Done!';
+          setTimeout(() => prog.classList.add('hidden'), 1500);
+
+          if (!vocalsOnly && navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({ title: 'Pocket Booth Pro Track', files: [file] });
+              $('exportModal').classList.add('hidden');
+              showToast('Track shared!');
+              return;
+            } catch (e) {
+              if (e.name === 'AbortError') return;
+            }
+          }
+
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = filename;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          $('exportModal').classList.add('hidden');
+          showToast(`Saved ${filename}`);
+        } catch (err) {
+          prog.classList.add('hidden');
+          showToast('Export error: ' + err.message);
+        }
+      }
+
+      // -------------------- TIMELINE RENDERING (RULER, BEAT, MULTI-CLIP LANES) --------------------
+      function getTimelineWidthPx() {
+        return Math.max(320, Math.ceil(getProjectDuration() * state.pixelsPerSec));
+      }
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = (sec % 60).toFixed(1).padStart(4, '0');
+        return `${m}:${s}`;
+      }
+
+      function renderRuler() {
+        const canvas = $('rulerCanvas');
+        const w = getTimelineWidthPx();
+        const h = 32;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.style.width = w + 'px';
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const beatSec = 60 / Math.max(50, state.targetBpm);
+        const barSec = beatSec * 4;
+        const totalDur = getProjectDuration();
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 9px "JetBrains Mono", monospace';
+
+        for (let bar = 0; bar * barSec <= totalDur; bar++) {
+          const x = bar * barSec * state.pixelsPerSec;
+          ctx.beginPath();
+          ctx.moveTo(x, 12);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+          ctx.fillText(`${bar + 1}`, x + 3, 11);
+
+          // Beat ticks
+          for (let b = 1; b < 4; b++) {
+            const bx = (bar * barSec + b * beatSec) * state.pixelsPerSec;
+            ctx.beginPath();
+            ctx.moveTo(bx, 22);
+            ctx.lineTo(bx, h);
+            ctx.stroke();
+          }
+        }
+
+        // Playhead triangle
+        const px = state.playheadTime * state.pixelsPerSec;
+        ctx.fillStyle = '#22d3ee';
+        ctx.beginPath();
+        ctx.moveTo(px - 5, 0);
+        ctx.lineTo(px + 5, 0);
+        ctx.lineTo(px, 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(px, 8);
+        ctx.lineTo(px, h);
+        ctx.stroke();
+      }
+
+      function renderBeatWaveform() {
+        const canvas = $('beatWaveCanvas');
+        const w = getTimelineWidthPx();
+        const h = 78;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.style.width = w + 'px';
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        $('beatEmptyPrompt').style.display = state.beatBuffer ? 'none' : 'flex';
+
+        if (state.beatBuffer) {
+          const rate = state.targetBpm / Math.max(1, state.origBpm);
+          const beatDur = state.beatBuffer.duration / rate;
+          const beatW = Math.min(w, Math.floor(beatDur * state.pixelsPerSec));
+          const data = state.beatBuffer.getChannelData(0);
+
+          ctx.fillStyle = state.beatMuted ? 'rgba(34,211,238,0.18)' : 'rgba(34,211,238,0.55)';
+          for (let x = 0; x < beatW; x += 2) {
+            const idx = Math.floor((x / beatW) * data.length);
+            const step = Math.max(1, Math.floor(data.length / (beatW * 2)));
+            let peak = 0;
+            for (let j = 0; j < step && idx + j < data.length; j += Math.max(1, Math.floor(step / 6))) {
+              const v = Math.abs(data[idx + j]);
+              if (v > peak) peak = v;
+            }
+            const barH = Math.max(2, peak * (h * 0.78));
+            ctx.fillRect(x, (h - barH) / 2, 1.5, barH);
+          }
+        }
+
+        // Playhead line
+        const px = state.playheadTime * state.pixelsPerSec;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(px, 0);
+        ctx.lineTo(px, h);
+        ctx.stroke();
+      }
+
+      function renderVocalLaneCanvas(track) {
+        const canvas = document.querySelector(`canvas[data-track-canvas="${track.id}"]`);
+        if (!canvas) return;
+        const w = getTimelineWidthPx();
+        const h = 66;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.style.width = w + 'px';
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        // Draw each clip block
+        track.clips.forEach(clip => {
+          if (!clip.processedBuffer) return;
+          const x = clip.startTime * state.pixelsPerSec;
+          const cw = Math.max(8, clip.processedBuffer.duration * state.pixelsPerSec);
+          const isSel = state.selectedClip && state.selectedClip.trackId === track.id && state.selectedClip.clipId === clip.id;
+
+          // Clip background pill
+          ctx.fillStyle = track.muted ? 'rgba(148,163,184,0.12)' : `${track.color}28`;
+          ctx.strokeStyle = isSel ? '#ffffff' : track.color;
+          ctx.lineWidth = isSel ? 2 : 1;
+          ctx.beginPath();
+          ctx.roundRect(x, 5, cw, h - 10, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          // Clip waveform
+          const data = clip.processedBuffer.getChannelData(0);
+          ctx.fillStyle = track.muted ? 'rgba(148,163,184,0.35)' : track.color;
+          for (let px = 2; px < cw - 2; px += 2) {
+            const idx = Math.floor((px / cw) * data.length);
+            const step = Math.max(1, Math.floor(data.length / (cw * 2)));
+            let peak = 0;
+            for (let j = 0; j < step && idx + j < data.length; j += Math.max(1, Math.floor(step / 6))) {
+              const v = Math.abs(data[idx + j]);
+              if (v > peak) peak = v;
+            }
+            const bh = Math.max(2, peak * (h - 18));
+            ctx.fillRect(x + px, (h - bh) / 2, 1.5, bh);
+          }
+        });
+
+        // Live pulsing red recording block on armed track
+        if (state.isRecording && state.recTrackId === track.id) {
+          const rx = state.recStartTime * state.pixelsPerSec;
+          const rw = Math.max(4, (state.playheadTime - state.recStartTime) * state.pixelsPerSec);
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.35)';
+          ctx.strokeStyle = '#f43f5e';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(rx, 5, rw, h - 10, 6);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Playhead line
+        const px = state.playheadTime * state.pixelsPerSec;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(px, 0);
+        ctx.lineTo(px, h);
+        ctx.stroke();
+      }
+
+      function renderAllWaveforms() {
+        renderRuler();
+        renderBeatWaveform();
+        state.tracks.forEach(t => renderVocalLaneCanvas(t));
+        $('playheadReadout').textContent = formatTime(state.playheadTime);
+      }
+
+      // Synchronize horizontal scroll across ruler and all track lanes
+      function syncHorizontalScroll(scrollLeft) {
+        state.scrollLeft = scrollLeft;
+        $('rulerScroll').scrollLeft = scrollLeft;
+        document.querySelectorAll('.timeline-lane-scroll').forEach(el => {
+          if (Math.abs(el.scrollLeft - scrollLeft) > 1) el.scrollLeft = scrollLeft;
+        });
+      }
+
+      // -------------------- RENDER DYNAMIC VOCAL TRACKS UI --------------------
+      function updateClipActionBar() {
+        const bar = $('clipActionBar');
+        if (!state.selectedClip) {
+          bar.classList.add('hidden');
+          return;
+        }
+        const track = state.tracks.find(t => t.id === state.selectedClip.trackId);
+        const clip = track?.clips.find(c => c.id === state.selectedClip.clipId);
+        if (!track || !clip) {
+          state.selectedClip = null;
+          bar.classList.add('hidden');
+          return;
+        }
+        $('selectedClipLabel').textContent = `${track.name} • @${clip.startTime.toFixed(2)}s`;
+        bar.classList.remove('hidden');
+      }
+
+      function renderVocalTracks() {
+        const list = $('vocalTracksList');
+        list.innerHTML = '';
+
+        state.tracks.forEach(track => {
+          const wrap = document.createElement('div');
+          wrap.className = 'bg-[#0e111a]';
+
+          // Track Row (Header + Timeline Lane)
+          const row = document.createElement('div');
+          row.className = 'flex items-stretch min-h-[66px]';
+
+          const panText = track.pan === 0 ? 'C' : (track.pan < 0 ? `L${Math.round(Math.abs(track.pan) * 100)}` : `R${Math.round(track.pan * 100)}`);
+
+          row.innerHTML = `
+            <div class="w-[126px] shrink-0 p-2 border-r border-white/10 flex flex-col justify-between bg-[#141824]">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:${track.color}"></span>
+                <input type="text" value="${track.name}" class="track-name-input w-full bg-transparent text-[11px] font-bold text-white focus:outline-none focus:bg-[#0b0d13] rounded px-0.5 truncate" />
+              </div>
+              <div class="flex items-center justify-between gap-1 mt-1.5">
+                <div class="flex items-center gap-1">
+                  <button type="button" class="arm-btn w-6 h-6 rounded-md text-[10px] font-extrabold transition ${track.armed ? 'bg-rose-500 text-white shadow-[0_0_8px_rgba(244,63,94,0.6)]' : 'bg-[#1b2132] text-slate-400'}">R</button>
+                  <button type="button" class="mute-btn w-6 h-6 rounded-md text-[10px] font-bold transition ${track.muted ? 'bg-amber-400 text-[#0b0d13]' : 'bg-[#1b2132] text-slate-400'}">M</button>
+                  <button type="button" class="solo-btn w-6 h-6 rounded-md text-[10px] font-bold transition ${track.solo ? 'bg-cyan-400 text-[#0b0d13]' : 'bg-[#1b2132] text-slate-400'}">S</button>
+                </div>
+                <button type="button" class="fx-toggle-btn w-6 h-6 rounded-md flex items-center justify-center transition ${track.expanded ? 'bg-cyan-500/25 text-cyan-300 border border-cyan-400/40' : 'bg-[#1b2132] text-slate-300'}" title="Mix & FX">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="flex-1 overflow-x-auto no-scrollbar relative timeline-lane-scroll" data-lane="track-${track.id}">
+              <div class="relative h-full min-h-[66px]">
+                <canvas data-track-canvas="${track.id}" class="block h-full cursor-pointer"></canvas>
+              </div>
+            </div>
+          `;
+
+          // Bind Header Controls
+          row.querySelector('.track-name-input').onchange = (e) => {
+            track.name = e.target.value.trim() || `Vocal ${track.id}`;
+          };
+          row.querySelector('.arm-btn').onclick = () => {
+            state.tracks.forEach(t => { t.armed = (t.id === track.id); });
+            renderVocalTracks();
+            renderAllWaveforms();
+          };
+          row.querySelector('.mute-btn').onclick = () => {
+            track.muted = !track.muted;
+            renderVocalTracks();
+            renderAllWaveforms();
+          };
+          row.querySelector('.solo-btn').onclick = () => {
+            track.solo = !track.solo;
+            renderVocalTracks();
+          };
+          row.querySelector('.fx-toggle-btn').onclick = () => {
+            track.expanded = !track.expanded;
+            renderVocalTracks();
+            renderAllWaveforms();
+          };
+
+          // Sync horizontal scroll & Clip Tap / Scrub
+          const laneScroll = row.querySelector('.timeline-lane-scroll');
+          laneScroll.scrollLeft = state.scrollLeft;
+          laneScroll.addEventListener('scroll', () => syncHorizontalScroll(laneScroll.scrollLeft), { passive: true });
+
+          const laneCanvas = row.querySelector('canvas');
+          laneCanvas.addEventListener('click', (e) => {
+            const rect = laneCanvas.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const clickTime = clickX / state.pixelsPerSec;
+
+            // Check if user tapped a clip
+            const hit = track.clips.find(c => c.processedBuffer && clickTime >= c.startTime && clickTime <= c.startTime + c.processedBuffer.duration);
+            if (hit) {
+              state.selectedClip = { trackId: track.id, clipId: hit.id };
+              updateClipActionBar();
+              renderAllWaveforms();
+            } else {
+              state.selectedClip = null;
+              updateClipActionBar();
+              state.playheadTime = Math.max(0, clickTime);
+              renderAllWaveforms();
+              if (state.isPlaying && !state.isRecording) startPlayback(state.playheadTime, false);
+            }
+          });
+
+          wrap.appendChild(row);
+
+          // Expandable Mix & FX Drawer
+          if (track.expanded) {
+            const drawer = document.createElement('div');
+            drawer.className = 'p-3 bg-[#101420] border-t border-white/10 space-y-3 text-xs';
+            drawer.innerHTML = `
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-300">Volume</span><span class="vol-val font-mono text-cyan-300">${Math.round(track.volume * 100)}%</span></div>
+                  <input type="range" class="vol-slider" min="0" max="150" value="${Math.round(track.volume * 100)}" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-300">Pan</span><span class="pan-val font-mono text-amber-300">${panText}</span></div>
+                  <input type="range" class="pan-slider amber-slider" min="-100" max="100" value="${Math.round(track.pan * 100)}" />
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-slate-200">Vocal Preset</span>
+                <select class="preset-select bg-[#0b0d13] border border-white/15 rounded-lg px-2 py-1 text-[11px] font-semibold text-cyan-300 focus:outline-none">
+                  <option value="crispy" ${track.preset === 'crispy' ? 'selected' : ''}>Crispy Clean</option>
+                  <option value="trap" ${track.preset === 'trap' ? 'selected' : ''}>Trap Melodic</option>
+                  <option value="phone" ${track.preset === 'phone' ? 'selected' : ''}>Ad-Lib Phone</option>
+                  <option value="warm" ${track.preset === 'warm' ? 'selected' : ''}>Warm Natural</option>
+                  <option value="raw" ${track.preset === 'raw' ? 'selected' : ''}>Raw / Dry</option>
+                </select>
+              </div>
+
+              <!-- Per-Track Auto-Tune -->
+              <div class="p-2.5 rounded-xl bg-[#141824] border border-white/10 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold text-white">Track Auto-Tune</span>
+                  <button type="button" class="at-toggle px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${track.atEnabled ? 'bg-cyan-400 text-[#0b0d13]' : 'bg-[#1b2132] text-slate-400'}">${track.atEnabled ? 'ON' : 'OFF'}</button>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-400">Retune</span><span class="retune-val font-mono text-cyan-300">${track.retuneSpeedMs}ms</span></div>
+                    <input type="range" class="retune-slider" min="0" max="100" value="${track.retuneSpeedMs}" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-400">Strength</span><span class="str-val font-mono text-cyan-300">${Math.round(track.atStrength * 100)}%</span></div>
+                    <input type="range" class="str-slider" min="0" max="100" value="${Math.round(track.atStrength * 100)}" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- FX Sends -->
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-300">Reverb Send</span><span class="rev-val font-mono text-cyan-300">${Math.round(track.reverbSend * 100)}%</span></div>
+                  <input type="range" class="rev-slider" min="0" max="100" value="${Math.round(track.reverbSend * 100)}" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-300">Delay Send</span><span class="del-val font-mono text-cyan-300">${Math.round(track.delaySend * 100)}%</span></div>
+                  <input type="range" class="del-slider" min="0" max="100" value="${Math.round(track.delaySend * 100)}" />
+                </div>
+              </div>
+
+              <div class="flex justify-end pt-1">
+                <button type="button" class="del-track-btn px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 text-[10px] font-bold text-rose-300 active:scale-95">
+                  Delete Track
+                </button>
+              </div>
+            `;
+
+            drawer.querySelector('.vol-slider').oninput = (e) => {
+              track.volume = Number(e.target.value) / 100;
+              drawer.querySelector('.vol-val').textContent = `${e.target.value}%`;
+            };
+            drawer.querySelector('.pan-slider').oninput = (e) => {
+              const v = Number(e.target.value);
+              track.pan = v / 100;
+              drawer.querySelector('.pan-val').textContent = v === 0 ? 'C' : (v < 0 ? `L${Math.abs(v)}` : `R${v}`);
+            };
+            drawer.querySelector('.preset-select').onchange = (e) => {
+              track.preset = e.target.value;
+              showToast(`${track.name}: ${PRESET_CONFIGS[track.preset].label}`);
+            };
+            drawer.querySelector('.at-toggle').onclick = () => {
+              track.atEnabled = !track.atEnabled;
+              renderVocalTracks();
+              scheduleReprocess(track.id);
+            };
+            drawer.querySelector('.retune-slider').oninput = (e) => {
+              track.retuneSpeedMs = Number(e.target.value);
+              drawer.querySelector('.retune-val').textContent = `${track.retuneSpeedMs}ms`;
+            };
+            drawer.querySelector('.retune-slider').onchange = () => scheduleReprocess(track.id);
+            drawer.querySelector('.str-slider').oninput = (e) => {
+              track.atStrength = Number(e.target.value) / 100;
+              drawer.querySelector('.str-val').textContent = `${e.target.value}%`;
+            };
+            drawer.querySelector('.str-slider').onchange = () => scheduleReprocess(track.id);
+            drawer.querySelector('.rev-slider').oninput = (e) => {
+              track.reverbSend = Number(e.target.value) / 100;
+              drawer.querySelector('.rev-val').textContent = `${e.target.value}%`;
+            };
+            drawer.querySelector('.del-slider').oninput = (e) => {
+              track.delaySend = Number(e.target.value) / 100;
+              drawer.querySelector('.del-val').textContent = `${e.target.value}%`;
+            };
+            drawer.querySelector('.del-track-btn').onclick = () => {
+              if (state.tracks.length <= 1) {
+                showToast('Keep at least 1 vocal track');
+                return;
+              }
+              state.tracks = state.tracks.filter(t => t.id !== track.id);
+              if (!state.tracks.some(t => t.armed)) state.tracks[0].armed = true;
+              if (state.selectedClip?.trackId === track.id) {
+                state.selectedClip = null;
+                updateClipActionBar();
+              }
+              renderVocalTracks();
+              renderAllWaveforms();
+            };
+
+            wrap.appendChild(drawer);
+          }
+
+          list.appendChild(wrap);
+        });
+      }
+
+      // -------------------- ANIMATION LOOP (PLAYHEAD + LIVE METER) --------------------
+      const liveBuf = new Float32Array(1024);
+      function animate() {
+        requestAnimationFrame(animate);
+
+        if (state.isPlaying && state.audioCtx) {
+          const elapsed = state.audioCtx.currentTime - state.playStartCtxTime;
+          state.playheadTime = state.playStartOffset + elapsed;
+          const contentDur = getActualContentDuration();
+          if (!state.isRecording && contentDur > 0 && state.playheadTime >= contentDur) {
+            state.playheadTime = contentDur;
+            stopPlayback();
+          }
+          renderAllWaveforms();
+        }
+
+        if (state.isRecording && state.micAnalyser && state.audioCtx) {
+          state.micAnalyser.getFloatTimeDomainData(liveBuf);
+          let sum = 0;
+          for (let i = 0; i < liveBuf.length; i++) sum += liveBuf[i] * liveBuf[i];
+          const rms = Math.sqrt(sum / liveBuf.length);
+          const db = rms > 1e-5 ? 20 * Math.log10(rms) : -60;
+          const pct = Math.max(0, Math.min(100, ((db + 55) / 55) * 100));
+          $('micMeterBar').style.width = `${pct}%`;
+
+          const { freq } = detectPitchYIN(liveBuf, state.audioCtx.sampleRate);
+          $('livePitchBadge').textContent = freq > 0 ? midiToNoteName(freqToMidi(freq)) : '--';
+        }
+      }
+
+      function updateTransportUI() {
+        $('playIcon').classList.toggle('hidden', state.isPlaying);
+        $('pauseIcon').classList.toggle('hidden', !state.isPlaying);
+        const recBtn = $('recordBtn');
+        const dot = $('recDot');
+        if (state.isRecording) {
+          recBtn.classList.add('rec-pulse');
+          dot.classList.remove('rounded-full');
+          dot.classList.add('rounded-sm');
+        } else {
+          recBtn.classList.remove('rec-pulse');
+          dot.classList.add('rounded-full');
+          dot.classList.remove('rounded-sm');
+        }
+      }
+
+      function updateSongSubtitle() {
+        const scaleText = $('scaleSelect').options[$('scaleSelect').selectedIndex]?.text || 'Minor';
+        $('songSubtitle').textContent = `${NOTE_NAMES[state.rootNote]} ${scaleText} • ${state.targetBpm} BPM`;
+      }
+
+      // -------------------- EVENT BINDINGS --------------------
+      function initEvents() {
+        // Song Key & Tempo
+        $('rootNoteSelect').onchange = (e) => {
+          state.rootNote = Number(e.target.value);
+          updateSongSubtitle();
+          scheduleReprocess();
+        };
+        $('scaleSelect').onchange = (e) => {
+          state.scale = e.target.value;
+          updateSongSubtitle();
+          scheduleReprocess();
+        };
+        $('origBpmInput').onchange = (e) => {
+          state.origBpm = Math.max(50, Math.min(240, Number(e.target.value) || 140));
+          e.target.value = state.origBpm;
+          renderAllWaveforms();
+        };
+        $('targetBpmInput').onchange = (e) => {
+          state.targetBpm = Math.max(50, Math.min(240, Number(e.target.value) || 140));
+          e.target.value = state.targetBpm;
+          updateSongSubtitle();
+          renderAllWaveforms();
+        };
+        $('tapTempoBtn').onclick = () => {
+          const now = performance.now();
+          if (state.tapTimes.length && now - state.tapTimes[state.tapTimes.length - 1] > 2000) state.tapTimes = [];
+          state.tapTimes.push(now);
+          if (state.tapTimes.length > 6) state.tapTimes.shift();
+          if (state.tapTimes.length >= 2) {
+            let sum = 0;
+            for (let i = 1; i < state.tapTimes.length; i++) sum += state.tapTimes[i] - state.tapTimes[i - 1];
+            const bpm = Math.max(50, Math.min(240, Math.round(60000 / (sum / (state.tapTimes.length - 1)))));
+            state.origBpm = bpm; state.targetBpm = bpm;
+            $('origBpmInput').value = bpm; $('targetBpmInput').value = bpm;
+            updateSongSubtitle(); renderAllWaveforms();
+          }
+        };
+        $('countInBtn').onclick = () => {
+          state.countIn = !state.countIn;
+          $('countInBtn').className = state.countIn
+            ? 'px-2 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-[10px] font-bold text-cyan-300 active:scale-95 transition shrink-0'
+            : 'px-2 py-1 rounded-lg bg-[#141824] border border-white/10 text-[10px] font-bold text-slate-500 active:scale-95 transition shrink-0';
+        };
+
+        // Mic & Studio Drawer
+        $('micStudioToggleBtn').onclick = () => $('micStudioDrawer').classList.toggle('hidden');
+        $('reduceNoiseToggle').onclick = () => {
+          state.reduceNoise = !state.reduceNoise;
+          const b = $('reduceNoiseToggle');
+          b.textContent = state.reduceNoise ? 'ON' : 'OFF';
+          b.className = state.reduceNoise
+            ? 'px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-cyan-400 text-[#0b0d13]'
+            : 'px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-[#1b2132] text-slate-400';
+          scheduleReprocess();
+        };
+        $('gateThreshSlider').oninput = (e) => {
+          state.gateThreshDb = Number(e.target.value);
+          $('gateThreshVal').textContent = `${state.gateThreshDb} dB`;
+        };
+        $('gateThreshSlider').onchange = () => scheduleReprocess();
+
+        $('deHissToggle').onclick = () => {
+          state.deHiss = !state.deHiss;
+          const b = $('deHissToggle');
+          b.textContent = state.deHiss ? 'ON' : 'OFF';
+          b.className = state.deHiss
+            ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/40'
+            : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/5 text-slate-400 border border-white/10';
+          scheduleReprocess();
+        };
+
+        const setLatency = (ms) => {
+          state.latencyMs = ms;
+          $('latencySlider').value = ms;
+          $('latencyVal').textContent = `-${ms} ms`;
+        };
+        $('latencySlider').oninput = (e) => setLatency(Number(e.target.value));
+        document.querySelectorAll('.lat-preset').forEach(btn => {
+          btn.onclick = () => {
+            setLatency(Number(btn.dataset.lat));
+            document.querySelectorAll('.lat-preset').forEach(b => {
+              const active = b === btn;
+              b.className = active
+                ? 'lat-preset py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-[10px] font-bold text-cyan-300'
+                : 'lat-preset py-1 rounded-lg bg-[#1b2132] border border-white/10 text-[10px] font-semibold text-slate-300';
+            });
+          };
+        });
+
+        $('reverbStyleSelect').onchange = (e) => {
+          state.reverbStyle = e.target.value;
+          if (state.audioCtx) state.reverbIR = generateReverbIR(state.audioCtx, state.reverbStyle);
+        };
+
+        // Ruler Scrubbing & Beat Waveform Scrubbing
+        const scrubFromEvent = (e, container) => {
+          const rect = container.getBoundingClientRect();
+          const x = (e.clientX - rect.left) + container.scrollLeft;
+          state.playheadTime = Math.max(0, x / state.pixelsPerSec);
+          renderAllWaveforms();
+          if (state.isPlaying && !state.isRecording) startPlayback(state.playheadTime, false);
+        };
+        $('rulerScroll').addEventListener('pointerdown', (e) => scrubFromEvent(e, $('rulerScroll')));
+
+        const beatScroll = document.querySelector('[data-lane="beat"]');
+        beatScroll.addEventListener('scroll', () => syncHorizontalScroll(beatScroll.scrollLeft), { passive: true });
+        $('beatWaveCanvas').addEventListener('click', (e) => {
+          const rect = $('beatWaveCanvas').getBoundingClientRect();
+          state.playheadTime = Math.max(0, (e.clientX - rect.left) / state.pixelsPerSec);
+          renderAllWaveforms();
+          if (state.isPlaying && !state.isRecording) startPlayback(state.playheadTime, false);
+        });
+
+        // Timeline Zoom
+        $('zoomInBtn').onclick = () => { state.pixelsPerSec = Math.min(120, state.pixelsPerSec + 14); renderAllWaveforms(); };
+        $('zoomOutBtn').onclick = () => { state.pixelsPerSec = Math.max(18, state.pixelsPerSec - 14); renderAllWaveforms(); };
+
+        // Beat Track Controls
+        $('beatFileInput').onchange = async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          showToast('Decoding beat...');
+          try {
+            const ac = ensureAudioContext();
+            state.beatBuffer = await ac.decodeAudioData(await file.arrayBuffer());
+            state.beatName = file.name.replace(/\.[^.]+$/, '');
+            $('beatTrackTitle').textContent = state.beatName;
+            state.playheadTime = 0;
+            renderAllWaveforms();
+            showToast('Beat loaded!');
+          } catch (_) {
+            showToast('Could not decode audio file');
+          }
+          e.target.value = '';
+        };
+        $('loadDemoBeatBtn').onclick = async () => {
+          showToast('Synthesizing 140 BPM Trap Beat...');
+          state.beatBuffer = await generateBuiltInTrapBeat();
+          state.origBpm = 140; state.targetBpm = 140;
+          $('origBpmInput').value = 140; $('targetBpmInput').value = 140;
+          $('beatTrackTitle').textContent = '140 TRAP BEAT';
+          updateSongSubtitle();
+          state.playheadTime = 0;
+          renderAllWaveforms();
+          showToast('140 BPM Trap Beat ready!');
+        };
+        $('beatVolSlider').oninput = (e) => { state.beatVolume = Number(e.target.value) / 100; };
+        $('beatMuteBtn').onclick = () => {
+          state.beatMuted = !state.beatMuted;
+          $('beatMuteBtn').className = state.beatMuted ? 'w-5 h-5 rounded text-[9px] font-bold bg-amber-400 text-[#0b0d13]' : 'w-5 h-5 rounded text-[9px] font-bold bg-white/5 text-slate-400';
+          renderBeatWaveform();
+        };
+        $('beatSoloBtn').onclick = () => {
+          state.beatSolo = !state.beatSolo;
+          $('beatSoloBtn').className = state.beatSolo ? 'w-5 h-5 rounded text-[9px] font-bold bg-cyan-400 text-[#0b0d13]' : 'w-5 h-5 rounded text-[9px] font-bold bg-white/5 text-slate-400';
+        };
+
+        // Clip Action Bar
+        $('nudgeLeftBtn').onclick = () => {
+          if (!state.selectedClip) return;
+          const t = state.tracks.find(x => x.id === state.selectedClip.trackId);
+          const c = t?.clips.find(x => x.id === state.selectedClip.clipId);
+          if (c) { c.startTime = Math.max(0, c.startTime - 0.01); updateClipActionBar(); renderAllWaveforms(); }
+        };
+        $('nudgeRightBtn').onclick = () => {
+          if (!state.selectedClip) return;
+          const t = state.tracks.find(x => x.id === state.selectedClip.trackId);
+          const c = t?.clips.find(x => x.id === state.selectedClip.clipId);
+          if (c) { c.startTime += 0.01; updateClipActionBar(); renderAllWaveforms(); }
+        };
+        $('reprocessClipBtn').onclick = () => {
+          if (!state.selectedClip) return;
+          scheduleReprocess(state.selectedClip.trackId);
+          showToast('Re-processing clip...');
+        };
+        $('deleteClipBtn').onclick = () => {
+          if (!state.selectedClip) return;
+          const t = state.tracks.find(x => x.id === state.selectedClip.trackId);
+          if (t) {
+            t.clips = t.clips.filter(c => c.id !== state.selectedClip.clipId);
+            state.selectedClip = null;
+            updateClipActionBar();
+            renderAllWaveforms();
+            showToast('Clip deleted');
+          }
+        };
+
+        // Add Track Modal
+        $('openAddTrackBtn').onclick = () => $('addTrackModal').classList.remove('hidden');
+        $('closeAddTrackModal').onclick = () => $('addTrackModal').classList.add('hidden');
+        document.querySelectorAll('.add-tpl-btn').forEach(btn => {
+          btn.onclick = () => {
+            const tpl = btn.dataset.template;
+            const id = state.nextTrackId++;
+            const color = TRACK_COLORS[(id - 1) % TRACK_COLORS.length];
+            const templates = {
+              lead:    { name: `Lead Vocal ${id}`, preset: 'crispy', pan: 0, rev: 0.22, del: 0.08 },
+              adlibs:  { name: `Ad-Libs ${id}`, preset: 'phone', pan: 0, rev: 0.55, del: 0.45 },
+              doubleL: { name: 'Double L', preset: 'crispy', pan: -0.55, rev: 0.25, del: 0.08 },
+              doubleR: { name: 'Double R', preset: 'crispy', pan: 0.55, rev: 0.25, del: 0.08 },
+              hook:    { name: `Hook ${id}`, preset: 'trap', pan: 0, rev: 0.35, del: 0.22 },
+              custom:  { name: `Vocal ${id}`, preset: 'warm', pan: 0, rev: 0.20, del: 0.05 }
+            }[tpl];
+
+            state.tracks.forEach(t => { t.armed = false; });
+            state.tracks.push({
+              id, name: templates.name, color, armed: true, muted: false, solo: false, expanded: false,
+              volume: 0.92, pan: templates.pan, preset: templates.preset,
+              atEnabled: true, retuneSpeedMs: 12, atStrength: 0.85,
+              reverbSend: templates.rev, delaySend: templates.del,
+              clips: []
+            });
+            $('addTrackModal').classList.add('hidden');
+            renderVocalTracks();
+            renderAllWaveforms();
+            showToast(`Added "${templates.name}" (Armed)`);
+          };
+        });
+
+        // Export Modal
+        $('openExportBtn').onclick = () => $('exportModal').classList.remove('hidden');
+        $('closeExportModal').onclick = () => $('exportModal').classList.add('hidden');
+        $('exportFullMixBtn').onclick = () => exportTrack(false);
+        $('exportVocalsOnlyBtn').onclick = () => exportTrack(true);
+
+        // Mic Helper Modal
+        $('closeMicHelperModal').onclick = () => $('micHelperModal').classList.add('hidden');
+        $('micHelperOkBtn').onclick = () => $('micHelperModal').classList.add('hidden');
+
+        // Transport Buttons
+        $('rewindBtn').onclick = () => {
+          state.playheadTime = 0;
+          syncHorizontalScroll(0);
+          renderAllWaveforms();
+          if (state.isPlaying && !state.isRecording) startPlayback(0, false);
+        };
+        $('playBtn').onclick = () => {
+          if (state.isRecording) stopRecording();
+          else if (state.isPlaying) stopPlayback();
+          else startPlayback(state.playheadTime, false);
+        };
+        $('recordBtn').onclick = () => {
+          if (state.isRecording) stopRecording();
+          else startRecording();
+        };
+        $('stopBtn').onclick = () => {
+          if (state.isRecording) stopRecording();
+          else stopPlayback();
+        };
+
+        window.addEventListener('resize', renderAllWaveforms);
+      }
+
+      // -------------------- BOOTSTRAP --------------------
+      window.onload = () => {
+        initEvents();
+        updateSongSubtitle();
+        renderVocalTracks();
+        renderAllWaveforms();
+        animate();
+      };
+    })();
+  </script>
+</body>
+</html>
